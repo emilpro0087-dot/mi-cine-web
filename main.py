@@ -3,10 +3,13 @@ from flask import Flask, render_template
 from config import APP_VERSION, CONTRASEÑA_CORRECTA, CATALOGO_PELICULAS
 from streaming import streaming_bp
 from subtitulos import subtitulos_bp
+from chat import socketio
 
 app = Flask(__name__)
 app.register_blueprint(streaming_bp)
 app.register_blueprint(subtitulos_bp)
+
+socketio.init_app(app)
 
 @app.route('/')
 def home():
@@ -19,4 +22,4 @@ def home():
 
 if __name__ == '__main__':
     port = int(os.environ.get("PORT", 5000))
-    app.run(host='0.0.0.0', port=port)
+    socketio.run(app, host='0.0.0.0', port=port)
