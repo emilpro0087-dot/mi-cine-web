@@ -20,7 +20,6 @@ SUBTITULOS_DEFECTO = """WEBVTT
 
 @subtitulos_bp.route('/subtitulos/<pelicula_id>.vtt')
 def obtener_subtitulos(pelicula_id):
-    # Si subes un archivo como deadpool.vtt, greenland.vtt o dragonball.vtt, lo lee entero
     ruta_archivo = f"{pelicula_id}.vtt"
     if os.path.exists(ruta_archivo):
         with open(ruta_archivo, "r", encoding="utf-8") as f:
