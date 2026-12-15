@@ -8,7 +8,7 @@ streaming_bp = Blueprint('streaming', __name__)
 def stream_video(pelicula_id):
     pelicula = CATALOGO_PELICULAS.get(pelicula_id)
     if not pelicula:
-        return Response("Película no encontrada", status=404)
+        return Response("Pelicula no encontrada", status=404)
 
     range_header = request.headers.get('Range', None)
     headers = {
