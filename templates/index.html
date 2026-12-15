@@ -1,171 +1,232 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cinema Privato // Cinema & Arcade Vault ({{ version }})</title>
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍿</text></svg>">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Cine Web ({{ version }})</title>
+    <script src="https://socket.io"></script>
+    <style>
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+        /* Pantalla de contraseña */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: #0a0a0a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+        }
+        #login-screen input, #login-screen button {
+            padding: 10px;
+            font-size: 16px;
+            margin: 5px;
+            border-radius: 5px;
+            border: none;
+        }
+        #login-screen button {
+            background: #e50914;
+            color: white;
+            cursor: pointer;
+        }
+        /* Reproductor y Catálogo */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        #reproductor-contenedor {
+            max-width: 900px;
+            margin: 0 auto 30px auto;
+            display: none;
+        }
+        video {
+            width: 100%;
+            border-radius: 8px;
+            background: #000;
+        }
+        .catalogo {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        .tarjeta {
+            background: #1e1e1e;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s;
+            text-align: center;
+        }
+        .tarjeta:hover {
+            transform: scale(1.05);
+        }
+        .tarjeta img {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+        }
+        .tarjeta p {
+            padding: 10px;
+            margin: 0;
+            font-weight: bold;
+        }
+        /* Caja de Chat */
+        #chat-box {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            width: 280px;
+            background: #181818;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 10px;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+        }
+        #mensajes {
+            height: 160px;
+            overflow-y: auto;
+            font-size: 13px;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+        }
+        #mensajes div {
+            margin-bottom: 4px;
+        }
+        #chat-box input {
+            background: #2a2a2a;
+            color: white;
+            border: 1px solid #444;
+            border-radius: 4px;
+            padding: 5px;
+        }
+        #chat-box button {
+            background: #e50914;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
 
-    <!-- ETIQUETA FIJA DE VERSIÓN -->
-    <div class="version-badge">{{ version }}</div>
+    <!-- Pantalla de bloqueo por contraseña -->
+    <div id="login-screen">
+        <h2>🎬 Mi Cine Web</h2>
+        <input type="password" id="input-clave" placeholder="Ingresa la contraseña">
+        <button onclick="verificarClave()">Entrar</button>
+        <p id="error-clave" style="color: #ff4d4d; display: none;">Contraseña incorrecta</p>
+    </div>
 
-    <!-- PANTALLA DE CARGA ORIGINAL -->
-    <div id="loaderOverlay">
-        <div class="door-frame">
-            <div class="door-graphics"></div>
-            <div class="loader-title">ACCESSO CASSETTA DI SICUREZZA</div>
-            <div class="progress-bar-container">
-                <div id="progressBar" class="progress-bar-fill"></div>
-            </div>
-            <div id="statusLabel" class="status-text">Avvio protocollo porte... (0%)</div>
+    <!-- Contenido Principal -->
+    <header>
+        <h1>🎬 Mi Cine Web <small style="font-size: 14px; color: #888;">{{ version }}</small></h1>
+        <div>🟢 Viendo ahora: <strong id="contador-usuarios">0</strong></div>
+    </header>
+
+    <div id="reproductor-contenedor">
+        <h2 id="titulo-actual"></h2>
+        <video id="video-player" controls crossorigin="anonymous">
+            <source id="video-source" src="" type="video/mp4">
+            <track id="video-track" label="Español" kind="subtitles" srclang="es" src="" default>
+        </video>
+    </div>
+
+    <h3>Catálogo disponible</h3>
+    <div class="catalogo">
+        {% for id, info in peliculas.items() %}
+        <div class="tarjeta" onclick="reproducir('{{ id }}', '{{ info.titulo }}')">
+            <img src="{{ info.imagen }}" alt="{{ info.titulo }}">
+            <p>{{ info.titulo }}</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Chat en vivo -->
+    <div id="chat-box">
+        <div style="font-weight: bold; margin-bottom: 8px; border-bottom: 1px solid #333; padding-bottom: 5px; display: flex; justify-content: space-between;">
+            <span>💬 Chat en vivo</span>
+            <span>🟢 <span id="contador-chat">0</span></span>
+        </div>
+        <div id="mensajes"></div>
+        <input type="text" id="nombre-usuario" placeholder="Tu apodo" style="width: 100%; margin-bottom: 5px; box-sizing: border-box;">
+        <div style="display: flex; gap: 4px;">
+            <input type="text" id="texto-mensaje" placeholder="Mensaje..." style="flex: 1;" onkeypress="if(event.key==='Enter') enviarMensaje()">
+            <button onclick="enviarMensaje()">Enviar</button>
         </div>
     </div>
 
-    <!-- LOGIN ORIGINAL DE SIEMPRE -->
-    <div id="loginScreen">
-        <div class="movie-backdrop"></div>
-        <div class="login-card" id="loginCard">
-            <h2>ACCESSO PRIVATO</h2>
-            <p>Inserisci la chiave per accedere al cinema personale</p>
-            
-            <div class="input-group">
-                <input type="password" id="passInput" placeholder="••••••••" autocomplete="off" oninput="playAudio('type')">
-            </div>
+    <script>
+        // 1. Verificación de contraseña
+        const CLAVE_REAL = "{{ clave }}";
+        function verificarClave() {
+            const ingresada = document.getElementById('input-clave').value;
+            if (ingresada === CLAVE_REAL) {
+                document.getElementById('login-screen').style.display = 'none';
+            } else {
+                document.getElementById('error-clave').style.display = 'block';
+            }
+        }
 
-            <button class="btn-submit" onclick="validarAcceso('{{ clave }}')">ENTRA NEL CINEMA</button>
-            <div id="errorLabel" class="error-label"></div>
-        </div>
-    </div>
+        // 2. Reproductor de películas y subtítulos
+        function reproducir(id, titulo) {
+            const contenedor = document.getElementById('reproductor-contenedor');
+            const player = document.getElementById('video-player');
+            const source = document.getElementById('video-source');
+            const track = document.getElementById('video-track');
 
-    <!-- CATÁLOGO DINÁMICO DE PELÍCULAS Y JUEGO -->
-    <div id="catalogSection">
-        <div class="netflix-wall-bg"></div>
+            document.getElementById('titulo-actual').innerText = titulo;
+            source.src = `/stream-video/${id}`;
+            track.src = `/subtitulos/${id}.vtt`;
 
-        <div class="catalog-content">
-            <div class="elaborate-header">
-                <div class="meta-tagline">
-                    <span></span> SERVER PRIVATO ESCLUSIVO
-                </div>
-                <h1 class="cinema-title">CINEMA & <em>ARCADE</em></h1>
-                <div class="title-divider"></div>
-                <p class="sub-description">Catalogo selezionato • Streaming Ultra HD & Giochi Web</p>
-            </div>
+            contenedor.style.display = 'block';
+            player.load();
+            player.play();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
 
-            <div class="catalog-grid">
-                {% for peli_id, peli in peliculas.items() %}
-                <div class="movie-card" onclick="playAudio('open'); reproducir('{{ peli_id }}')">
-                    <img src="{{ peli.portada }}" alt="{{ peli.titulo }}">
-                    <div class="info">
-                        <h3>{{ peli.titulo }}</h3>
-                        <div class="badges">
-                            {% for badge in peli.badges %}
-                            <span class="badge-pill">{{ badge }}</span>
-                            {% endfor %}
-                            <span>{{ peli.genero }}</span>
-                        </div>
-                    </div>
-                </div>
-                {% endfor %}
+        // 3. Conexión WebSocket (Chat y Contador)
+        const socket = io();
 
-                <!-- Tarjeta del Juego DOORS 3D -->
-                <div class="movie-card game-card" onclick="playAudio('open'); abrirJuego()">
-                    <div class="game-cover-box">
-                        <span class="game-cover-icon">🚪</span>
-                        <span class="game-cover-title">DOORS 3D</span>
-                    </div>
-                    <div class="info">
-                        <h3>DOORS 3D: L'HOTEL</h3>
-                        <div class="badges">
-                            <span class="badge-pill badge-cyan">1ª PERSONA</span>
-                            <span class="badge-pill">PC & MOBILE</span>
-                            <span>Horror 3D</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+        socket.on('actualizar_contador', function(data) {
+            document.getElementById('contador-usuarios').innerText = data.total;
+            document.getElementById('contador-chat').innerText = data.total;
+        });
 
-    <!-- Modal del Reproductor de Video -->
-    <div id="videoModal" class="modal">
-        <div class="modal-box">
-            <div class="subtitle-controls">
-                <label>
-                    <input type="checkbox" id="toggleAutoSub" checked onchange="toggleSubtitles(this.checked)">
-                    Sottotitoli (Solo Voce)
-                </label>
-            </div>
+        socket.on('recibir_mensaje', function(data) {
+            const caja = document.getElementById('mensajes');
+            const div = document.createElement('div');
+            const strong = document.createElement('strong');
+            strong.textContent = data.usuario + ": ";
+            div.appendChild(strong);
+            div.appendChild(document.createTextNode(data.texto));
+            caja.appendChild(div);
+            caja.scrollTop = caja.scrollHeight;
+        });
 
-            <span class="modal-close" onclick="cerrarVideo()">&times;</span>
+        function enviarMensaje() {
+            const usuario = document.getElementById('nombre-usuario').value.trim() || 'Invitado';
+            const inputTexto = document.getElementById('texto-mensaje');
+            const texto = inputTexto.value.trim();
 
-            <video id="player" controls playsinline crossorigin="anonymous"></video>
-        </div>
-    </div>
-
-    <!-- Modal Juego Doors 3D -->
-    <div id="gameModal" class="modal">
-        <div class="modal-box" id="gameModalBox">
-            <button id="btnFullscreen" onclick="toggleFullscreen()">[F11] SCHERMO INTERO</button>
-            <span class="modal-close" onclick="cerrarJuego()">&times;</span>
-
-            <div id="doors3DContainer">
-                <div id="doorsHUD">
-                    <div class="hud-pill" id="hudRoom">STANZA: LOBBY (0000)</div>
-                    <div class="hud-pill" id="hudStatus" style="color: #00f0ff;">Ascensore in salita...</div>
-                </div>
-
-                <!-- BARRA INFERIOR DE INVENTARIO (SIN PILAS) -->
-                <div id="bottomInventoryBar">
-                    <div class="inv-slot active" id="slotFlashlight">
-                        <span class="slot-key">[F]</span>
-                        <span class="slot-icon">🔦</span>
-                        <span class="slot-count" id="slotBatText">100%</span>
-                    </div>
-                    <div class="inv-slot" id="slotLockpick">
-                        <span class="slot-key">[E]</span>
-                        <span class="slot-icon">🔑</span>
-                        <span class="slot-count" id="slotKeyCount">x0</span>
-                    </div>
-                </div>
-
-                <div id="crosshair"></div>
-                <div id="promptText">Premi [E] o Clic per interagire</div>
-
-                <div id="startOverlay3D" onclick="iniciarControl3D()">
-                    <h2>DOORS 3D - L'HOTEL</h2>
-                    <p>
-                        PC: [WASD] Muovi • [Mouse] Guarda • [E / Clic] Apri porte, cassetti e armadi • [F] Torcia • [F11] Schermo intero<br>
-                        ATTENZIONE: Se i lampadari sfarfallano, nasconditi subito in un ARMADIO!
-                    </p>
-                    <div class="start-btn-3d">CLICCA PER ENTRARE NELL'ASCENSORE</div>
-                </div>
-
-                <div id="mobileControls">
-                    <div class="touch-dpad">
-                        <button class="touch-btn" id="btnUp">▲</button>
-                        <div class="touch-row">
-                            <button class="touch-btn" id="btnLeft">◀</button>
-                            <button class="touch-btn" id="btnDown">▼</button>
-                            <button class="touch-btn" id="btnRight">▶</button>
-                        </div>
-                    </div>
-                    <div class="touch-actions">
-                        <button class="touch-btn" id="btnFlash">🔦</button>
-                        <button class="touch-btn" id="btnInteract">✋</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Módulos JavaScript separados -->
-    <script src="{{ url_for('static', filename='audio_3d.js') }}"></script>
-    <script src="{{ url_for('static', filename='cine.js') }}"></script>
-    <script src="{{ url_for('static', filename='escenario_3d.js') }}"></script>
-    <script src="{{ url_for('static', filename='juego_3d.js') }}"></script>
+            if (texto !== "") {
+                socket.emit('nuevo_mensaje', { usuario: usuario, texto: texto });
+                inputTexto.value = "";
+            }
+        }
+    </script>
 </body>
 </html>
