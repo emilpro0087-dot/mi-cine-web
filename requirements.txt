@@ -1,2 +1,5 @@
 Flask
 requests
+flask-socketio
+eventlet
+gunicorn
