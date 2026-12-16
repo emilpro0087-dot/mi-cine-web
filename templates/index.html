@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Arcade Privato // Doors 3D</title>
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚪</text></svg>">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -377,7 +377,8 @@
             background: rgba(0, 0, 0, 0.96);
             justify-content: center;
             align-items: center;
-            padding: 15px;
+            padding: 10px;
+            touch-action: none;
         }
 
         .modal-box {
@@ -393,8 +394,8 @@
 
         .modal-close {
             position: absolute;
-            top: 10px;
-            right: 15px;
+            top: 8px;
+            right: 14px;
             color: #fff;
             font-size: 34px;
             font-weight: bold;
@@ -403,19 +404,25 @@
             text-shadow: 0 0 8px #000;
         }
 
-        /* Estilos del Juego 3D Doors en 1ª Persona */
+        /* Contenedor 3D con bloqueo de rebote táctil */
         #doors3DContainer {
             position: relative;
             width: 100%;
-            height: 540px;
+            height: 72vh;
+            min-height: 440px;
+            max-height: 620px;
             background: #030305;
             cursor: crosshair;
             overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
         }
 
         #doors3DContainer:fullscreen {
             width: 100vw;
             height: 100vh;
+            max-height: none;
         }
 
         #doorsHUD {
@@ -428,30 +435,30 @@
 
         .doors-room-counter {
             position: absolute;
-            top: 16px;
-            left: 20px;
+            top: 14px;
+            left: 16px;
             background: rgba(0, 0, 0, 0.78);
             border: 1px solid #ff9900;
             color: #ffbb33;
-            padding: 8px 16px;
+            padding: 7px 14px;
             border-radius: 6px;
-            font-size: 16px;
+            font-size: 14px;
             font-weight: bold;
             letter-spacing: 2px;
         }
 
         .btn-fullscreen-doors {
             position: absolute;
-            top: 16px;
-            right: 55px;
+            top: 14px;
+            right: 52px;
             pointer-events: auto;
             background: rgba(0, 0, 0, 0.8);
             border: 1px solid #00f0ff;
             color: #00f0ff;
-            padding: 8px 14px;
+            padding: 7px 12px;
             border-radius: 6px;
             font-family: monospace;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
             cursor: pointer;
             letter-spacing: 1px;
@@ -491,19 +498,20 @@
 
         #doorsCinematicBanner {
             position: absolute;
-            bottom: 30px;
+            top: 58px;
             left: 50%;
             transform: translateX(-50%);
             background: rgba(0, 0, 0, 0.78);
             border-left: 3px solid #ff9900;
-            padding: 10px 22px;
+            padding: 8px 18px;
             color: #ffdd99;
             font-family: monospace;
-            font-size: 14px;
+            font-size: 13px;
             letter-spacing: 2px;
             z-index: 25;
             display: none;
             text-transform: uppercase;
+            white-space: nowrap;
         }
 
         #doorsStartOverlay {
@@ -522,8 +530,8 @@
 
         #doorsStartOverlay h2 {
             font-family: monospace;
-            font-size: 28px;
-            letter-spacing: 4px;
+            font-size: clamp(20px, 4vw, 28px);
+            letter-spacing: 3px;
             color: #ff9900;
             margin-bottom: 12px;
             text-shadow: 0 0 15px rgba(255, 153, 0, 0.6);
@@ -536,13 +544,66 @@
             line-height: 1.6;
         }
 
+        /* Joystick analógico táctil (izquierda) */
+        #joystickZone {
+            display: none;
+            position: absolute;
+            bottom: 22px;
+            left: 22px;
+            width: 116px;
+            height: 116px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.12);
+            border: 2px solid rgba(255, 153, 0, 0.65);
+            z-index: 35;
+            touch-action: none;
+        }
+
+        #joystickKnob {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #ffbb33, #cc6600);
+            box-shadow: 0 0 14px rgba(255, 153, 0, 0.85);
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+        }
+
+        /* Botones táctiles de acción (derecha) */
+        #mobileActionBtns {
+            display: none;
+            position: absolute;
+            bottom: 26px;
+            right: 22px;
+            gap: 14px;
+            z-index: 35;
+        }
+
+        .touch-action-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: 2px solid #00f0ff;
+            background: rgba(10, 16, 26, 0.85);
+            color: #fff;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+
         .game-controls-bar {
             text-align: center;
-            padding: 12px;
+            padding: 10px;
             background: #0d111a;
             color: #ffbb33;
             font-family: monospace;
-            font-size: 13px;
+            font-size: 12px;
         }
 
         @keyframes spinGear { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -622,8 +683,8 @@
                         <h3>JUEGO: DOORS 3D</h3>
                         <div class="badges">
                             <span class="badge-pill" style="border-color: #ff9900; color: #ffbb33;">ASCENSOR + LOBBY</span>
-                            <span class="badge-pill">F11 FULL</span>
-                            <span>1ª Persona</span>
+                            <span class="badge-pill">PC & MÓVIL</span>
+                            <span>Joystick 3D</span>
                         </div>
                     </div>
                 </div>
@@ -631,26 +692,37 @@
         </div>
     </div>
 
-    <!-- Modal del Juego 3D Terror (Doors 1ª Persona con Cinemática de Ascensor + F11) -->
+    <!-- Modal del Juego 3D Terror (Doors 1ª Persona con Cinemática + Joystick + F11) -->
     <div id="gameModal" class="modal">
         <div class="modal-box">
             <span class="modal-close" onclick="cerrarJuego3D()">&times;</span>
             <div id="doors3DContainer">
                 <div id="doorsHUD">
                     <div class="doors-room-counter" id="roomCounter">ASCENSOR • B2</div>
-                    <button class="btn-fullscreen-doors" onclick="togglePantallaCompletaDoors()">[F11] PANTALLA COMPLETA</button>
+                    <button class="btn-fullscreen-doors" onclick="togglePantallaCompletaDoors()">[F11] FULL</button>
                     <div class="doors-crosshair"></div>
-                    <div class="doors-prompt" id="doorPrompt">[CLIC] ABRIR PUERTA</div>
+                    <div class="doors-prompt" id="doorPrompt">[CLIC / 🚪] ABRIR PUERTA</div>
                 </div>
                 <div id="doorsCinematicBanner">SUBIENDO AL VESTÍBULO DEL HOTEL...</div>
+
+                <!-- Joystick analógico táctil (teléfonos/tablets) -->
+                <div id="joystickZone">
+                    <div id="joystickKnob"></div>
+                </div>
+                <div id="mobileActionBtns">
+                    <button class="touch-action-btn" id="btnMobileFlash">🔦</button>
+                    <button class="touch-action-btn" id="btnMobileDoor" style="border-color: #ff9900;">🚪</button>
+                </div>
+
                 <div id="doorsStartOverlay" onclick="iniciarExperienciaDoors()">
                     <h2>DOORS 3D // EL ASCENSOR</h2>
-                    <p>Haz clic aquí para iniciar la cinemática de subida en primera persona.<br><br>
-                    Pulsa <b>F11</b> en cualquier momento para jugar a pantalla completa.</p>
+                    <p>Toca aquí para iniciar la cinemática de subida.<br><br>
+                    <b>Móvil:</b> Usa el joystick izquierdo para caminar y desliza el dedo para mirar.<br>
+                    <b>PC:</b> WASD + Ratón + F11.</p>
                 </div>
             </div>
             <div class="game-controls-bar">
-                [W A S D] Caminar • [RATÓN] Mirar en 1ª Persona • [F] Linterna • [CLIC] Abrir Puerta • [F11] Pantalla Completa
+                PC: [WASD] Mover • [Ratón] Mirar • [F] Linterna • [F11] Full | Móvil: [Joystick] Mover • [Deslizar] Mirar
             </div>
         </div>
     </div>
@@ -820,7 +892,7 @@
         });
 
         // ============================================================
-        // MOTOR 3D EN 1ª PERSONA: CINEMÁTICA ASCENSOR + VESTÍBULO + F11
+        // MOTOR 3D EN 1ª PERSONA: ASCENSOR + VESTÍBULO + JOYSTICK + F11
         // ============================================================
         let scene3D, camera3D, renderer3D, flashlight, animFrame3D;
         let doorsActive = false;
@@ -838,6 +910,145 @@
         let pitch = 0;
         const moveKeys = { w: false, a: false, s: false, d: false };
         let flashlightOn = true;
+
+        // Variables táctiles y Joystick
+        const esDispositivoTactil = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        let joyVecX = 0;
+        let joyVecY = 0;
+        let joyTouchId = null;
+        let lookTouchId = null;
+        let lastLookX = 0;
+        let lastLookY = 0;
+
+        if (esDispositivoTactil) {
+            document.getElementById("joystickZone").style.display = "block";
+            document.getElementById("mobileActionBtns").style.display = "flex";
+        }
+
+        const joyZone = document.getElementById("joystickZone");
+        const joyKnob = document.getElementById("joystickKnob");
+        const maxJoyRadius = 36;
+
+        function actualizarJoystick(touch) {
+            const rect = joyZone.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            let dx = touch.clientX - centerX;
+            let dy = touch.clientY - centerY;
+            const dist = Math.hypot(dx, dy);
+
+            if (dist > maxJoyRadius) {
+                dx = (dx / dist) * maxJoyRadius;
+                dy = (dy / dist) * maxJoyRadius;
+            }
+
+            joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+            joyVecX = dx / maxJoyRadius;
+            joyVecY = dy / maxJoyRadius;
+        }
+
+        joyZone.addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (joyTouchId === null && e.changedTouches.length > 0) {
+                joyTouchId = e.changedTouches[0].identifier;
+                actualizarJoystick(e.changedTouches[0]);
+            }
+        }, { passive: false });
+
+        joyZone.addEventListener("touchmove", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            for (let t of e.changedTouches) {
+                if (t.identifier === joyTouchId) {
+                    actualizarJoystick(t);
+                }
+            }
+        }, { passive: false });
+
+        function soltarJoystick(e) {
+            for (let t of e.changedTouches) {
+                if (t.identifier === joyTouchId) {
+                    joyTouchId = null;
+                    joyKnob.style.transform = "translate(-50%, -50%)";
+                    joyVecX = 0;
+                    joyVecY = 0;
+                }
+            }
+        }
+
+        joyZone.addEventListener("touchend", soltarJoystick);
+        joyZone.addEventListener("touchcancel", soltarJoystick);
+
+        const doorsContainerEl = document.getElementById("doors3DContainer");
+
+        doorsContainerEl.addEventListener("touchstart", (e) => {
+            if (!doorsActive) return;
+            for (let t of e.changedTouches) {
+                if (t.identifier !== joyTouchId && lookTouchId === null) {
+                    if (t.target === renderer3D?.domElement || t.target === doorsContainerEl) {
+                        lookTouchId = t.identifier;
+                        lastLookX = t.clientX;
+                        lastLookY = t.clientY;
+                    }
+                }
+            }
+        }, { passive: true });
+
+        doorsContainerEl.addEventListener("touchmove", (e) => {
+            if (!doorsActive || lookTouchId === null) return;
+            for (let t of e.changedTouches) {
+                if (t.identifier === lookTouchId) {
+                    const dx = t.clientX - lastLookX;
+                    const dy = t.clientY - lastLookY;
+                    lastLookX = t.clientX;
+                    lastLookY = t.clientY;
+                    yaw -= dx * 0.0055;
+                    pitch -= dy * 0.0055;
+                    pitch = Math.max(-Math.PI / 2.5, Math.min(Math.PI / 2.5, pitch));
+                }
+            }
+        }, { passive: true });
+
+        function soltarMiradaTactil(e) {
+            for (let t of e.changedTouches) {
+                if (t.identifier === lookTouchId) {
+                    lookTouchId = null;
+                }
+            }
+        }
+
+        doorsContainerEl.addEventListener("touchend", soltarMiradaTactil);
+        doorsContainerEl.addEventListener("touchcancel", soltarMiradaTactil);
+
+        document.getElementById("btnMobileFlash").addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (flashlight) {
+                flashlightOn = !flashlightOn;
+                flashlight.intensity = flashlightOn ? 2.4 : 0;
+                playAudio('type');
+            }
+        });
+
+        document.getElementById("btnMobileDoor").addEventListener("touchstart", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            intentarAbrirPuerta();
+        });
+
+        function intentarAbrirPuerta() {
+            if (cinematicState === "PLAYABLE" && activeDoorPivot && !activeDoorOpen) {
+                const dist = Math.abs(camera3D.position.z - roomZOffset);
+                if (dist < 3.8) {
+                    activeDoorOpen = true;
+                    playAudio('door_creak');
+                    currentRoomNum++;
+                    document.getElementById("roomCounter").innerText = "PUERTA " + String(currentRoomNum).padStart(4, '0');
+                    construirPasilloSiguiente(currentRoomNum, roomZOffset);
+                }
+            }
+        }
 
         function crearTexturaPlaca(texto) {
             const canvas = document.createElement('canvas');
@@ -946,7 +1157,7 @@
             cartelRecep.rotation.y = -Math.PI / 2;
             scene3D.add(cartelRecep);
 
-            const luzLobby = new THREE.PointLight(0xffbb66, 1.1, 18);
+            const luzLobby = new THREE.PointLight(0xffbb66, 1.25, 20);
             luzLobby.position.set(0, altoLobby - 0.6, -6.4);
             scene3D.add(luzLobby);
 
@@ -1018,7 +1229,7 @@
             paredDer.position.set(ancho / 2, alto / 2, zStart - largo / 2);
             scene3D.add(paredDer);
 
-            const lamparaLuz = new THREE.PointLight(0xffaa44, 0.65, 12);
+            const lamparaLuz = new THREE.PointLight(0xffaa44, 0.75, 13);
             lamparaLuz.position.set(0, alto - 0.5, zStart - largo / 2);
             scene3D.add(lamparaLuz);
 
@@ -1047,6 +1258,8 @@
             currentRoomNum = 1;
             cinematicState = "WAITING";
             cinematicTimer = 0;
+            joyVecX = 0;
+            joyVecY = 0;
             document.getElementById("roomCounter").innerText = "ASCENSOR • B2";
             document.getElementById("doorsStartOverlay").style.display = "flex";
             document.getElementById("doorsCinematicBanner").style.display = "none";
@@ -1059,7 +1272,7 @@
 
             scene3D = new THREE.Scene();
             scene3D.background = new THREE.Color(0x030305);
-            scene3D.fog = new THREE.FogExp2(0x030305, 0.065);
+            scene3D.fog = new THREE.FogExp2(0x030305, 0.06);
 
             camera3D = new THREE.PerspectiveCamera(75, container.clientWidth / container.clientHeight, 0.1, 70);
             camera3D.position.set(0, elevatorStartY + 1.65, 3.2);
@@ -1068,10 +1281,11 @@
             renderer3D.setSize(container.clientWidth, container.clientHeight);
             container.appendChild(renderer3D.domElement);
 
-            const amb = new THREE.AmbientLight(0x2a2520, 0.45);
+            const amb = new THREE.AmbientLight(0x2a2520, 0.5);
             scene3D.add(amb);
 
-            flashlight = new THREE.SpotLight(0xfff5e0, 2.2, 24, Math.PI / 5.5, 0.45, 1.2);
+            // Linterna ancha (Math.PI / 3.4) y largo alcance (30m)
+            flashlight = new THREE.SpotLight(0xfff5e0, 2.4, 30, Math.PI / 3.4, 0.45, 1.1);
             flashlight.position.set(0, 0, 0);
             flashlight.target.position.set(0, 0, -1);
             camera3D.add(flashlight);
@@ -1087,9 +1301,15 @@
 
         function iniciarExperienciaDoors() {
             const container = document.getElementById("doors3DContainer");
-            if (container.requestPointerLock) {
+            const overlay = document.getElementById("doorsStartOverlay");
+
+            // Ocultar overlay inmediatamente (funciona tanto en PC como en teléfono)
+            overlay.style.display = "none";
+
+            if (!esDispositivoTactil && container.requestPointerLock) {
                 container.requestPointerLock();
             }
+
             if (cinematicState === "WAITING") {
                 cinematicState = "RISING";
                 document.getElementById("doorsCinematicBanner").style.display = "block";
@@ -1098,9 +1318,11 @@
 
         function cerrarJuego3D() {
             doorsActive = false;
+            joyVecX = 0;
+            joyVecY = 0;
             document.getElementById("gameModal").style.display = "none";
             if (document.fullscreenElement) {
-                document.exitFullscreen();
+                document.exitFullscreen().catch(() => {});
             }
             if (document.pointerLockElement) {
                 document.exitPointerLock();
@@ -1138,12 +1360,14 @@
         document.addEventListener("fullscreenchange", ajustarTamano3D);
         window.addEventListener("resize", ajustarTamano3D);
 
+        // Solo mostrar overlay al liberar ratón en PC (evita bloquear teléfonos)
         document.addEventListener("pointerlockchange", () => {
+            if (esDispositivoTactil) return;
             const container = document.getElementById("doors3DContainer");
             const overlay = document.getElementById("doorsStartOverlay");
             if (document.pointerLockElement === container) {
                 overlay.style.display = "none";
-            } else if (doorsActive) {
+            } else if (doorsActive && cinematicState !== "WAITING") {
                 overlay.style.display = "flex";
             }
         });
@@ -1158,18 +1382,10 @@
         });
 
         document.addEventListener("mousedown", (e) => {
+            if (esDispositivoTactil) return;
             const container = document.getElementById("doors3DContainer");
-            if (document.pointerLockElement === container && doorsActive && e.button === 0 && cinematicState === "PLAYABLE") {
-                if (activeDoorPivot && !activeDoorOpen) {
-                    const dist = Math.abs(camera3D.position.z - roomZOffset);
-                    if (dist < 3.8) {
-                        activeDoorOpen = true;
-                        playAudio('door_creak');
-                        currentRoomNum++;
-                        document.getElementById("roomCounter").innerText = "PUERTA " + String(currentRoomNum).padStart(4, '0');
-                        construirPasilloSiguiente(currentRoomNum, roomZOffset);
-                    }
-                }
+            if (document.pointerLockElement === container && doorsActive && e.button === 0) {
+                intentarAbrirPuerta();
             }
         });
 
@@ -1189,7 +1405,7 @@
             if (k === 'd') moveKeys.d = true;
             if (k === 'f' && flashlight) {
                 flashlightOn = !flashlightOn;
-                flashlight.intensity = flashlightOn ? 2.2 : 0;
+                flashlight.intensity = flashlightOn ? 2.4 : 0;
                 playAudio('type');
             }
         });
@@ -1258,22 +1474,12 @@
                 const rightX = Math.cos(yaw);
                 const rightZ = -Math.sin(yaw);
 
-                if (moveKeys.w) {
-                    camera3D.position.x += forwardX * speed;
-                    camera3D.position.z += forwardZ * speed;
-                }
-                if (moveKeys.s) {
-                    camera3D.position.x -= forwardX * speed;
-                    camera3D.position.z -= forwardZ * speed;
-                }
-                if (moveKeys.a) {
-                    camera3D.position.x -= rightX * speed;
-                    camera3D.position.z -= rightZ * speed;
-                }
-                if (moveKeys.d) {
-                    camera3D.position.x += rightX * speed;
-                    camera3D.position.z += rightZ * speed;
-                }
+                // Combinar teclado (PC) + Joystick analógico (Teléfono)
+                const avance = (moveKeys.w ? 1 : 0) - (moveKeys.s ? 1 : 0) - joyVecY;
+                const lateral = (moveKeys.d ? 1 : 0) - (moveKeys.a ? 1 : 0) + joyVecX;
+
+                camera3D.position.x += (forwardX * avance + rightX * lateral) * speed;
+                camera3D.position.z += (forwardZ * avance + rightZ * lateral) * speed;
 
                 if (camera3D.position.z > -14.4) {
                     camera3D.position.x = Math.max(-5.2, Math.min(5.2, camera3D.position.x));
