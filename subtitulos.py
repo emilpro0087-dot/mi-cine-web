@@ -1,9 +1,9 @@
-import os
+import re
 from flask import Blueprint, Response
 
 subtitulos_bp = Blueprint('subtitulos', __name__)
 
-SUBTITULOS_DEFECTO = """WEBVTT
+SUBTITULOS_VTT_BASE = """WEBVTT
 
 1
 00:00:08.000 --> 00:00:13.000
@@ -18,13 +18,21 @@ SUBTITULOS_DEFECTO = """WEBVTT
 [RUMORE DI TUONO] Non finché il multiverso è in pericolo.
 """
 
-@subtitulos_bp.route('/subtitulos/<pelicula_id>.vtt')
-def obtener_subtitulos(pelicula_id):
-    ruta_archivo = f"{pelicula_id}.vtt"
-    if os.path.exists(ruta_archivo):
-        with open(ruta_archivo, "r", encoding="utf-8") as f:
-            contenido = f.read()
-    else:
-        contenido = SUBTITULOS_DEFECTO
+def limpiar_solo_voz(vtt_text):
+    lineas_limpias = []
+    for linea in vtt_text.splitlines():
+        if "-->" in linea or linea.strip().isdigit() or linea.strip() == "WEBVTT" or linea.strip() == "":
+            lineas_limpias.append(linea)
+        else:
+            txt = re.sub(r'[♪♫#♬♩]', '', linea)
+            txt = re.sub(r'\[.*?\]', '', txt)
+            txt = re.sub(r'\(.*?\)', '', txt)
+            txt = re.sub(r'^[A-ZÀ-Ú0-9_\s]+:\s*', '', txt).strip()
+            if txt:
+                lineas_limpias.append(txt)
+    return "\n".join(lineas_limpias)
 
-    return Response(contenido, mimetype="text/vtt")
+@subtitulos_bp.route('/subtitulos.vtt')
+def obtener_subtitulos():
+    contenido = limpiar_solo_voz(SUBTITULOS_VTT_BASE)
+    return Response(contenido, mimetype='text/vtt')
