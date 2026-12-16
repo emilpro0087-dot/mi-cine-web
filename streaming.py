@@ -1,15 +1,12 @@
 import requests
 from flask import Blueprint, Response, request
-from config import CATALOGO_PELICULAS
 
 streaming_bp = Blueprint('streaming', __name__)
 
-@streaming_bp.route('/stream-video/<pelicula_id>')
-def stream_video(pelicula_id):
-    pelicula = CATALOGO_PELICULAS.get(pelicula_id)
-    if not pelicula:
-        return Response("Pelicula no encontrada", status=404)
+VIDEO_URL_ORIGINAL = "https://archive.org/download/deadpool-and-wolverine_202611/miproyecto_1.mp4"
 
+@streaming_bp.route('/stream-video')
+def stream_video():
     range_header = request.headers.get('Range', None)
     headers = {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
@@ -18,7 +15,7 @@ def stream_video(pelicula_id):
         headers['Range'] = range_header
 
     try:
-        req = requests.get(pelicula["url_video"], headers=headers, stream=True, timeout=15)
+        req = requests.get(VIDEO_URL_ORIGINAL, headers=headers, stream=True, timeout=15)
         response_headers = {
             'Content-Type': req.headers.get('Content-Type', 'video/mp4'),
             'Accept-Ranges': 'bytes'
