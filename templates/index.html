@@ -16,7 +16,7 @@
             overflow-x: hidden;
         }
 
-        /* Insignia fija v0.0 en la esquina superior izquierda */
+        /* Insignia fija de versión en la esquina superior izquierda */
         .version-badge {
             position: fixed;
             top: 14px;
@@ -30,6 +30,27 @@
             font-size: 12px;
             font-weight: 700;
             letter-spacing: 1.5px;
+            color: #00f0ff;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+            backdrop-filter: blur(8px);
+            user-select: none;
+            pointer-events: none;
+        }
+
+        /* Insignia fija de visitas totales en la esquina superior derecha */
+        .visitas-badge {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 9999;
+            background: rgba(10, 16, 26, 0.88);
+            border: 1px solid rgba(0, 240, 255, 0.45);
+            border-radius: 6px;
+            padding: 5px 12px;
+            font-family: monospace;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
             color: #00f0ff;
             box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
             backdrop-filter: blur(8px);
@@ -550,6 +571,9 @@
     <!-- Versión fija en la esquina superior izquierda -->
     <div class="version-badge">{{ version }}</div>
 
+    <!-- Contador permanente de visitas totales a la web -->
+    <div class="visitas-badge">👁️ VISITAS: <span id="totalVisitas">...</span></div>
+
     <div id="loaderOverlay">
         <div class="door-frame">
             <div class="door-graphics"></div>
@@ -723,6 +747,20 @@
         }
 
         window.addEventListener("DOMContentLoaded", () => {
+            // Contador permanente de visitas a la web
+            fetch('https://api.counterapi.dev/v1/emilpro0087-arcade/visitas/up')
+                .then(res => res.json())
+                .then(data => {
+                    const el = document.getElementById('totalVisitas');
+                    if (el && data.count !== undefined) {
+                        el.innerText = data.count;
+                    }
+                })
+                .catch(() => {
+                    const el = document.getElementById('totalVisitas');
+                    if (el) el.innerText = '1';
+                });
+
             const bar = document.getElementById("progressBar");
             const label = document.getElementById("statusLabel");
             const loader = document.getElementById("loaderOverlay");
